@@ -1,14 +1,20 @@
 #include <stdint.h>
 
-const uint32_t max_speed = 100; // .rodata
+#define FPGAIO_BASE  0x40028000U
+#define LED_OFFSET   0x00U
 
-uint32_t counter = 42;          // .data
-uint32_t buffer[256];           // .bss
+#define LED_REG \
+    (*(volatile uint32_t *)(FPGAIO_BASE + LED_OFFSET))
 
-int main(void)                  // .text
+int main(void)
 {
-    counter++;
-    buffer[0] = counter;
+    LED_REG = 0x01;
+
+    LED_REG |= (1U << 1);
+
+    LED_REG &= ~(1U << 0);
+
+    LED_REG ^= (1U << 0);
 
     while (1)
     {
