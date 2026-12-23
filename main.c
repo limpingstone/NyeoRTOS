@@ -1,9 +1,20 @@
 #include <stdint.h>
 
 // Register definitions
+#define CPU_CLOCK_HZ 25000000U
+#define TICK_RATE_HZ 1000U
+
 #define FPGAIO_BASE 0x40028000U
 #define LED_OFFSET  0x00U
 #define LED_REG (*(volatile uint32_t *)(FPGAIO_BASE + LED_OFFSET))
+
+#define SYST_CSR (*(volatile uint32_t *)0xE000E010U)
+#define SYST_RVR (*(volatile uint32_t *)0xE000E014U)
+#define SYST_CVR (*(volatile uint32_t *)0xE000E018U)
+
+#define SYST_ENABLE    (1U << 0)
+#define SYST_TICKINT   (1U << 1)
+#define SYST_CLKSOURCE (1U << 2)
 
 #define NVIC_ISER0 (*(volatile uint32_t *)0xE000E100U)
 #define NVIC_ISPR0 (*(volatile uint32_t *)0xE000E200U)
@@ -11,10 +22,16 @@
 #define NVIC_IPR1  (*(volatile uint8_t *)0xE000E401U)
 
 // Global variables
+volatile uint32_t system_ticks = 0;
 volatile uint32_t irq_count = 0;
 volatile uint32_t irq1_count = 0;
 
 // Interrupt handlers
+void SysTick_Handler(void)
+{
+    system_ticks++;
+}
+
 void IRQ0_Handler(void)
 {
     irq_count++;
@@ -24,6 +41,14 @@ void IRQ0_Handler(void)
 void IRQ1_Handler(void)
 {
     irq1_count++;
+}
+
+void SysTick_Init(void)
+{
+    SYST_CSR = 0;
+    SYST_RVR = (CPU_CLOCK_HZ / TICK_RATE_HZ) - 1U;
+    SYST_CVR = 0;
+    SYST_CSR = SYST_ENABLE | SYST_TICKINT | SYST_CLKSOURCE;
 }
 
 int main(void)
@@ -38,6 +63,8 @@ int main(void)
     LED_REG |= (1U << 1);
     LED_REG &= ~(1U << 0);
     LED_REG ^= (1U << 0);
+
+    SysTick_Init();
 
     while (1)
     {
