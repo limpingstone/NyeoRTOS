@@ -13,6 +13,7 @@ void Reset_Handler(void);
 void Default_Handler(void);
 void IRQ0_Handler(void);
 void IRQ1_Handler(void);
+void SysTick_Handler(void);
 
 __attribute__((section(".isr_vector"), used))
 const uintptr_t vector_table[] =
@@ -29,7 +30,7 @@ const uintptr_t vector_table[] =
     (uintptr_t)Default_Handler,  // DebugMonitor
     0,                          // Reserved
     (uintptr_t)Default_Handler,  // PendSV
-    (uintptr_t)Default_Handler,  // SysTick
+    (uintptr_t)SysTick_Handler,  // SysTick
     (uintptr_t)IRQ0_Handler,     // IRQ 0
     (uintptr_t)IRQ1_Handler      // IRQ 1
 };
