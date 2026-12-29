@@ -21,6 +21,34 @@
 #define NVIC_IPR0  (*(volatile uint8_t *)0xE000E400U)
 #define NVIC_IPR1  (*(volatile uint8_t *)0xE000E401U)
 
+#define STACK_WORDS 256U
+
+typedef struct
+{
+    uint32_t *stack_pointer;
+    void (*entry)(void);
+    uint32_t id;
+} TCB_t;
+
+_Alignas(8) static uint32_t stack_a[STACK_WORDS];
+_Alignas(8) static uint32_t stack_b[STACK_WORDS];
+
+static void TaskA(void)
+{
+    while (1) {}
+}
+
+static void TaskB(void)
+{
+    while (1) {}
+}
+
+// Empty stack boundaries only. Lesson 09 will build the initial frames.
+TCB_t tasks[2] = {
+    { .stack_pointer = &stack_a[STACK_WORDS], .entry = TaskA, .id = 1U },
+    { .stack_pointer = &stack_b[STACK_WORDS], .entry = TaskB, .id = 2U }
+};
+
 // Global variables
 volatile uint32_t system_ticks = 0;
 volatile uint32_t irq_count = 0;
